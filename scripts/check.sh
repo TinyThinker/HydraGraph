@@ -19,7 +19,7 @@ if [ -f "$task" ]; then
   if [ -n "$contract" ]; then
     echo "== test contract vs $contract"
     changed=$(git diff --name-only "$contract" -- tests test __tests__ '*test_*' '*_test.*' '*.test.*' '*.spec.*' 2>&1)
-    untracked=$(git ls-files --others --exclude-standard -- tests test __tests__)
+    untracked=$(git ls-files --others --exclude-standard -- tests test __tests__ '*test_*' '*_test.*' '*.test.*' '*.spec.*')
     if [ -n "$changed$untracked" ]; then
       echo "FAILED: tests changed since contract commit $contract:"
       printf '%s\n' "$changed" "$untracked" | sed '/^$/d; s/^/  /'
