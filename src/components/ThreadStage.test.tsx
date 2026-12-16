@@ -1,0 +1,70 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { ThreadStage } from './ThreadStage'
+import { CodeBlock } from './CodeBlock'
+import { useStageStore } from '../store/useStageStore'
+import { useTreeStore } from '../store/useTreeStore'
+import { useSelectionStore } from '../store/useSelectionStore'
+import type { TurnNode } from '../types'
+
+function makeNode(overrides: Partial<TurnNode>): TurnNode {
+  return {
+    id: 'n',
+    treeId: 't1',
+    parentId: null,
+    childrenIds: [],
+    userPrompt: 'Prompt text',
+    assistantResponse: 'Response text',
+    positionX: 0,
+    positionY: 0,
+    isCollapsed: false,
+    status: 'idle',
+    modelUsed: 'openai/gpt-4o-mini',
+    timestamp: 0,
+    ...overrides,
+  }
+}
+
+describe('ThreadStage', () => {
+  beforeEach(() => {
+    useStageStore.setState({ stage: 'thread', sidebarOpen: true, sidebarTab: 'outline' })
+    useTreeStore.setState({
+      activeTreeId: 't1',
+      liveText: new Map(),
+      nodes: new Map([
+        ['root', makeNode({ id: 'root', userPrompt: 'Root topic', childrenIds: ['c1'] })],
+        [
+          'c1',
+          makeNode({
+            id: 'c1',
+            parentId: 'root',
+            userPrompt: 'Very long follow-up question that should truncate cleanly in breadcrumbs',
+          }),
+        ],
+      ]),
+    })
+    useSelectionStore.setState({ selectedNodeId: 'c1' })
+  })
+
+  it('renders 65ch stream, truncating breadcrumbs, collapsible [ TreeSidebar, and active-turn dispatch controls', () => {
+    const { container } = render(<ThreadStage />)
+
+    expect(container.querySelector('.max-w-\\[65ch\\]')).toBeInTheDocument()
+    expect(container.querySelector('[data-testid="thread-breadcrumbs"] .truncate')).toBeInTheDocument()
+
+    expect(screen.getByRole('button', { name: /Outline/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Graph/i })).toBeInTheDocument()
+    expect(screen.getByPlaceholderText(/Write a follow-up/i)).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: '[' })
+    expect(useStageStore.getState().sidebarOpen).toBe(false)
+  })
+})
+
+describe('CodeBlock', () => {
+  it('adds pr-11 on pre so long lines clear the copy button', () => {
+    const { container } = render(<CodeBlock>const x = 1;</CodeBlock>)
+    const pre = container.querySelector('pre')
+    expect(pre?.className).toMatch(/\bpr-11\b/)
+  })
+})

@@ -5,6 +5,7 @@ import { useSettingsStore, DEFAULT_SETTINGS } from '../store/settingsStore'
 import { useTreeStore } from '../store/useTreeStore'
 import { useSelectionStore } from '../store/useSelectionStore'
 import { useSettingsModalStore } from '../store/useSettingsModalStore'
+import { useStageStore } from '../store/useStageStore'
 import { db } from '../db/ChatDatabase'
 import type { TurnNode } from '../types'
 
@@ -83,5 +84,36 @@ describe('HeaderBar Settings modal', () => {
     expect(screen.queryByRole('heading', { name: 'Settings' })).not.toBeInTheDocument()
     act(() => useSettingsModalStore.getState().openSettings())
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+  })
+})
+
+describe('HeaderBar mode switcher', () => {
+  afterEach(() => {
+    useTreeStore.setState({ nodes: new Map() })
+    useSelectionStore.setState({ selectedNodeId: null })
+    useStageStore.setState({ stage: 'map' })
+  })
+
+  it('disables Compare when selected node has <2 siblings and enables it with >=2', () => {
+    useTreeStore.setState({ nodes: new Map([['root', node({ id: 'root' })]]) })
+    useSelectionStore.setState({ selectedNodeId: 'root' })
+    const solo = render(<HeaderBar />)
+
+    expect(screen.getByRole('button', { name: /Map/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Thread/i })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^Compare/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Report/i })).toBeEnabled()
+    solo.unmount()
+
+    useTreeStore.setState({
+      nodes: new Map([
+        ['root', node({ id: 'root', childrenIds: ['a', 'b'] })],
+        ['a', node({ id: 'a', parentId: 'root' })],
+        ['b', node({ id: 'b', parentId: 'root' })],
+      ]),
+    })
+    useSelectionStore.setState({ selectedNodeId: 'a' })
+    render(<HeaderBar />)
+    expect(screen.getByRole('button', { name: /^Compare/i })).toBeEnabled()
   })
 })

@@ -79,3 +79,7 @@ export function stationSummary(
 
   return truncated ? `${result}…` : result
 }
+
+export function stationQuote(_node: Pick<TurnNode, 'userPrompt'>): string | null {
+  throw new Error('not implemented')
+}
