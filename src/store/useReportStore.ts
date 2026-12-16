@@ -59,6 +59,8 @@ interface ReportActions {
   generate: (opts: GenerateOptions) => Promise<void>
   /** Abort the stream; partial text is kept as an error report "Stopped". */
   cancel: () => void
+  /** Reset transient report state when switching trees. */
+  reset: () => void
 }
 
 // The live run's abort. Transient session state, never persisted.
@@ -163,4 +165,20 @@ export const useReportStore = create<ReportState & ReportActions>((set, get) => 
   },
 
   cancel: () => abortRun?.(),
+
+  reset: () => {
+    abortRun?.()
+    abortRun = null
+    set({
+      selecting: false,
+      leafIds: [],
+      includedIds: new Set(),
+      panelOpen: false,
+      composing: false,
+      activeReportId: null,
+      generating: false,
+      liveText: null,
+      error: null,
+    })
+  },
 }))

@@ -34,41 +34,37 @@ export const ChatMessage = memo(function ChatMessage({ node, isActive, onSelect 
   return (
     <div
       onClick={() => onSelect(node.id)}
-      className={`cursor-pointer rounded-lg px-2 py-2 space-y-2 transition-colors ${
-        isActive ? 'bg-slate-800/60 ring-1 ring-indigo-500/60' : 'hover:bg-slate-800/30'
+      className={`cursor-pointer rounded-lg px-3 py-3 space-y-3 transition-colors ${
+        isActive ? 'bg-[#101114]/70' : 'hover:bg-[#101114]/40'
       }`}
       data-testid="chat-message"
       data-node-id={node.id}
     >
       {node.userPrompt && (
-        <div className="flex justify-end">
-          <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 px-3 py-2 text-sm text-white whitespace-pre-wrap break-words">
-            {node.userPrompt}
-          </div>
+        <div className="border-l-2 border-[#6e7bf2]/70 pl-3 py-0.5 text-sm font-medium text-slate-100 whitespace-pre-wrap break-words">
+          {node.userPrompt}
         </div>
       )}
 
       {(answer || isStreaming || node.status === 'error' || node.userPrompt) && (
-        <div className="flex justify-start">
-          <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-slate-800 px-3 py-2 text-slate-200">
-            {node.status === 'error' && node.errorMessage ? (
-              <p className="text-xs text-red-300 whitespace-pre-wrap break-words">⚠ {node.errorMessage}</p>
-            ) : (
-              <MarkdownContent markdown={settledAnswer || '…'} />
-            )}
-            <div className="mt-1 flex items-center gap-2 text-[10px] text-slate-500">
-              <span>{node.modelUsed}</span>
-              {isStreaming && <span className="text-cyan-400 animate-pulse">streaming…</span>}
-              {!isStreaming && hasTokens && (
-                <span>
-                  {node.inputTokens!.toLocaleString()} in · {node.outputTokens!.toLocaleString()} out tokens
-                  {cost != null && ` · ${formatUSD(cost)}`}
-                </span>
-              )}
-              <span className="ml-auto">
-                <MessageActions node={node} isActive={isActive} />
+        <div className="text-slate-200 leading-relaxed">
+          {node.status === 'error' && node.errorMessage ? (
+            <p className="text-xs text-red-300 whitespace-pre-wrap break-words">⚠ {node.errorMessage}</p>
+          ) : (
+            <MarkdownContent markdown={settledAnswer || '…'} />
+          )}
+          <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
+            <span>{node.modelUsed}</span>
+            {isStreaming && <span className="text-cyan-400 animate-pulse">streaming…</span>}
+            {!isStreaming && hasTokens && (
+              <span>
+                {node.inputTokens!.toLocaleString()} in · {node.outputTokens!.toLocaleString()} out tokens
+                {cost != null && ` · ${formatUSD(cost)}`}
               </span>
-            </div>
+            )}
+            <span className="ml-auto">
+              <MessageActions node={node} isActive={isActive} />
+            </span>
           </div>
         </div>
       )}

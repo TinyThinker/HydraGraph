@@ -28,7 +28,7 @@ export function CodeBlock({ className, children }: CodeBlockProps) {
 
   return (
     <div className="relative my-2">
-      <pre className="overflow-x-auto rounded-lg bg-slate-800 p-3 text-xs">
+      <pre className="overflow-x-auto rounded-lg bg-slate-800 p-3 pr-11 text-xs">
         <code ref={codeRef} className={className}>{children}</code>
       </pre>
       <button

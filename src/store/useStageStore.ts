@@ -13,20 +13,12 @@ interface StageState {
   setSidebarTab: (tab: SidebarTab) => void
 }
 
-export const useStageStore = create<StageState>(() => ({
+export const useStageStore = create<StageState>((set) => ({
   stage: 'map',
   sidebarOpen: true,
   sidebarTab: 'outline',
-  setStage: () => {
-    throw new Error('not implemented')
-  },
-  setSidebarOpen: () => {
-    throw new Error('not implemented')
-  },
-  toggleSidebar: () => {
-    throw new Error('not implemented')
-  },
-  setSidebarTab: () => {
-    throw new Error('not implemented')
-  },
+  setStage: (stage) => set({ stage }),
+  setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
+  toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+  setSidebarTab: (sidebarTab) => set({ sidebarTab }),
 }))

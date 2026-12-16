@@ -1,19 +1,25 @@
-import { useState } from 'react'
-import { Settings, LayoutGrid, DollarSign, Columns3 } from 'lucide-react'
+import { useState, type ComponentType } from 'react'
+import { Columns3, DollarSign, FileText, Map as MapIcon, MessageSquareText, Settings } from 'lucide-react'
 import { useTreeStore } from '../store/useTreeStore'
 import { useCompareStore } from '../store/useCompareStore'
 import { useSettingsModalStore } from '../store/useSettingsModalStore'
+import { useStageStore, type Stage } from '../store/useStageStore'
 import { useActiveNodeId } from './useActiveNodeId'
 import { SettingsModal } from './SettingsModal'
 import { TreeSwitcher } from './TreeSwitcher'
 import { SearchBar } from './SearchBar'
-import { ExportButton } from './ExportButton'
-import { ImportButton } from './ImportButton'
+import { HeaderMoreMenu } from './HeaderMoreMenu'
 import { CostReceipt } from './CostReceipt'
 import { ProviderBanner } from './ProviderBanner'
 import { StorageBanner } from './StorageBanner'
 import { ExportNudge } from './ExportNudge'
-import { ReportButton } from './ReportButton'
+
+const STAGES: { id: Stage; label: string; keyHint: string; Icon: ComponentType<{ size?: number }> }[] = [
+  { id: 'map', label: 'Map', keyHint: '1', Icon: MapIcon },
+  { id: 'thread', label: 'Thread', keyHint: '2', Icon: MessageSquareText },
+  { id: 'compare', label: 'Compare', keyHint: '3', Icon: Columns3 },
+  { id: 'report', label: 'Report', keyHint: '4', Icon: FileText },
+]
 
 export function HeaderBar() {
   const modalOpen = useSettingsModalStore((s) => s.open)
@@ -33,23 +39,53 @@ export function HeaderBar() {
   })
   const canCompare = siblingCount >= 2
 
+  const stage = useStageStore((s) => s.stage)
+  const setStage = useStageStore((s) => s.setStage)
+
+  const handleStageClick = (id: Stage) => {
+    if (id === 'compare') {
+      if (!canCompare || !activeId) return
+      useCompareStore.getState().openCompare(activeId)
+    }
+    setStage(id)
+  }
+
   return (
     <>
-      <div className="h-12 flex items-center justify-between px-4 border-b border-slate-800 bg-slate-900">
-        <TreeSwitcher />
-        <div className="flex-1 flex justify-center px-4">
-          <SearchBar />
+      <div className="h-12 flex items-center justify-between gap-3 px-4 border-b border-[#22252e] bg-[#101114]">
+        <div className="flex-1 min-w-0 flex items-center">
+          <TreeSwitcher />
         </div>
-        <div className="relative flex items-center gap-1">
-          <button
-            onClick={() => setConfirmRelayout(true)}
-            className="text-slate-400 hover:text-slate-200 transition-colors p-2"
-            title="Re-run auto-layout for the whole tree"
-          >
-            <LayoutGrid size={20} />
-          </button>
-          <ExportButton />
-          <ImportButton />
+        <div className="shrink-0 flex items-center gap-0.5 rounded-full border border-[#22252e] bg-[#090a0c] p-0.5">
+          {STAGES.map(({ id, label, keyHint, Icon }) => {
+            const disabled = id === 'compare' && !canCompare
+            const active = stage === id
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleStageClick(id)}
+                disabled={disabled}
+                title={id === 'compare' ? 'Compare sibling branches' : `${label} (${keyHint})`}
+                className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  active
+                    ? 'border-[#6e7bf2]/60 bg-[#16181d] text-slate-100'
+                    : disabled
+                      ? 'border-transparent text-slate-600 opacity-50 cursor-not-allowed'
+                      : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Icon size={13} />
+                <span>{label}</span>
+                <span className="rounded bg-[#22252e]/80 px-1.5 py-0.5 text-[10px] leading-none text-slate-400">
+                  {keyHint}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="relative flex-1 min-w-0 flex items-center justify-end gap-1">
+          <SearchBar />
           <button
             onClick={() => setShowReceipt((v) => !v)}
             title="Cost receipt for this tree"
@@ -59,17 +95,7 @@ export function HeaderBar() {
           >
             <DollarSign size={20} />
           </button>
-          <button
-            onClick={() => activeId && useCompareStore.getState().openCompare(activeId)}
-            disabled={!canCompare}
-            title="Compare sibling branches"
-            className={`transition-colors p-2 ${
-              canCompare ? 'text-slate-400 hover:text-slate-200' : 'text-slate-400 opacity-40'
-            }`}
-          >
-            <Columns3 size={20} />
-          </button>
-          <ReportButton />
+          <HeaderMoreMenu onRelayout={() => setConfirmRelayout(true)} />
           <button
             onClick={openSettings}
             className="text-slate-400 hover:text-slate-200 transition-colors p-2"

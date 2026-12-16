@@ -9,26 +9,15 @@ import { db } from '../db/ChatDatabase'
 
 export function CanvasViewport() {
   const activeTreeId = useTreeStore((s) => s.activeTreeId)
-  const { setViewport, fitView } = useReactFlow()
+  const { fitView } = useReactFlow()
   const transform = useStore((s) => s.transform)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // A. Restore viewport on tree load
+  // A. Fit and center the tree on first opening or after switching trees
   useEffect(() => {
     if (!activeTreeId) return
-
-    db.trees.get(activeTreeId).then((tree) => {
-      if (!tree) {
-        fitView()
-        return
-      }
-      if (tree.viewportZoom != null && tree.viewportX != null && tree.viewportY != null) {
-        setViewport({ x: tree.viewportX, y: tree.viewportY, zoom: tree.viewportZoom })
-      } else {
-        fitView()
-      }
-    })
-  }, [activeTreeId, setViewport, fitView])
+    fitView({ padding: 0.2 })
+  }, [activeTreeId, fitView])
 
   // B. Persist viewport on pan/zoom (debounced)
   useEffect(() => {
