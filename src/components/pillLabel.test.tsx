@@ -77,9 +77,9 @@ describe('station pill label', () => {
     expect(summaryEl(container, text)!.className).toContain('line-clamp-2')
   })
 
-  it('shows no model line for a turn that simply inherits the default', () => {
+  it('shows the model line even for a turn that inherits the default', () => {
     renderPill(node({ userPrompt: 'a question', modelUsed: DEFAULT_MODEL }))
-    expect(screen.queryByText(DEFAULT_MODEL)).not.toBeInTheDocument()
+    expect(screen.getByText(DEFAULT_MODEL)).toBeInTheDocument()
   })
 
   it('marks a locally-run turn as ollama', () => {
@@ -95,12 +95,12 @@ describe('station pill label', () => {
     expect(role.className).not.toContain('text-slate-500')
   })
 
-  // The label described where the branch came from, never what it asked.
-  it('labels a quote-seeded branch with the question, not the quoted passage', () => {
+  // The primary summary shows what the branch asked; the quote snippet shows where it came from.
+  it('labels a quote-seeded branch with the question and shows the quoted passage', () => {
     renderPill(
       node({ userPrompt: '> Pillar 5: The Guarded Boundary\n\nhow do I verify this in CI' }),
     )
     expect(screen.getByText('how do I verify this in CI')).toBeInTheDocument()
-    expect(screen.queryByText(/Pillar 5/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Pillar 5/)).toBeInTheDocument()
   })
 })
