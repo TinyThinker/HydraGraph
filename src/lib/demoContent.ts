@@ -583,3 +583,30 @@ Why it's underestimated:
 Second place, for what it's worth, is per-tenant quota and billing metering — also usually a vendor feature, also a continuous query workload, and the one that gets discovered the week before launch.`,
   },
 ]
+
+export const DEMO_REPORT_LEAF_IDS = ['demo-08', 'demo-07b2', 'demo-07c']
+
+export const DEMO_REPORT_TEXT = `# Metrics Pipeline Synthesis: Architecture, Risks, and Verification
+
+## Architecture & Cost Envelope
+
+At 40k events/sec (~3.46B events/day) with 13-month retention and an $8k/month ceiling, raw events cannot be kept long-term [t1]. ClickHouse fits the team's operational constraints (no JVM/Cassandra cluster) while sustaining 40k batched inserts/sec via Kafka [t2]. A four-tier rollup plan (\`raw\` 24h, \`m_1m\` 7d, \`m_5m\` 30d, \`m_1h\` 395d) compresses ~27 TB of raw data down to ~180 GB using \`count\`, \`sum\`, \`min\`, \`max\`, and \`quantilesTDigestState\` [t4].
+
+## Multi-Tenancy, Cardinality & Isolation
+
+Unbounded \`endpoint\` labels risk \`GROUP BY\` OOMs on 6-hour dashboards [t3]. Splitting high-volume "whale" tenants into per-tenant monthly partitions while keeping smaller tenants in shared weekly partitions balances part counts and isolation [t5, t6]. However, relying on an application \`WHERE tenant_id\` clause is fragile [t9]:
+
+- Enforce ClickHouse row policies on both raw tables and materialized view targets like \`m_1m\` [t9].
+- Cap \`endpoint\` length and strip query strings before ingest so PII cannot enter 13-month rollups [t9].
+- Protect the whale routing table with write restrictions and an audit log [t9].
+
+## Production Risks & Disagreements
+
+Three branches surfaced concrete failure modes in the proposed DDL [t6]:
+
+- **Unverified assumptions (Skeptic):** The 400k active-series figure, unowned ">5% whale" threshold, and cross-tenant internal query costs are estimates rather than measurements [t7]. A 24-hour raw TTL also competes with insert merges at peak load [t7, t8].
+- **Write amplification & sketch size (Performance):** Four synchronous materialized views off raw inserts create a 4× write fan-out; chaining \`raw → 1m → 5m → 1h\` avoids insert latency creep [t11]. Additionally, \`quantilesTDigestState\` (~1–3 KB/row) can push \`m_1m\` far above 48 GB unless compression is tuned, \`endpoint\` should use \`LowCardinality(String)\`, and \`DateTime\` halves timestamp storage vs \`DateTime64(3)\` [t11].
+
+## Verification & Deletion Proof
+
+Before committing to the schema, benchmark synthetic 4M-series data for 6-hour and cross-tenant queries [t7]. For 24-hour tenant deletion compliance, \`system.mutations.is_done = 1\` is insufficient on its own; run a per-tier, per-replica \`count()\` verification query after \`DROP PARTITION\` or mutation completion and document backup snapshot retention [t9, t10].`

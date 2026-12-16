@@ -7,7 +7,6 @@ import { useSelectionStore } from './store/useSelectionStore'
 import { StageView } from './components/StageView'
 import { HeaderBar } from './components/HeaderBar'
 import { SelectionBranchButton } from './components/SelectionBranchButton'
-import { BuildStamp } from './components/BuildStamp'
 import { useDurabilityWatcher } from './components/useDurabilityWatcher'
 import { installRenderHarness } from './lib/renderTally'
 
@@ -69,7 +68,6 @@ export default function App() {
       <HeaderBar />
       <StageView />
       <SelectionBranchButton />
-      <BuildStamp />
     </div>
   )
 }

@@ -14,7 +14,10 @@ export function ReportStage() {
   const leafIds = useReportStore((s) => s.leafIds)
   const nodes = useTreeStore((s) => s.nodes)
   const tree = useTreeStore((s) => s.trees.find((t) => t.id === s.activeTreeId))
-  const report = tree?.reports?.find((r) => r.id === activeReportId)
+  const reports = tree?.reports ?? []
+  const report =
+    reports.find((r) => r.id === activeReportId) ??
+    (!composing && !generating ? reports[0] : undefined)
 
   const branches = useMemo(
     () => Array.from(nodes.values()).filter((n) => n.childrenIds.length === 0),
@@ -32,7 +35,6 @@ export function ReportStage() {
   const showComposer = composing || (!report && !generating)
   const { compose, cancel, stopSelecting, setActiveReport, toggle, startSelecting } =
     useReportStore.getState()
-  const reports = tree.reports ?? []
 
   return (
     <div className="flex-1 min-h-0 flex h-full w-full bg-[#090a0c] overflow-hidden">
@@ -60,7 +62,7 @@ export function ReportStage() {
                   type="button"
                   onClick={() => setActiveReport(r.id)}
                   className={`w-full truncate rounded px-2 py-1 text-left text-xs transition-colors ${
-                    r.id === activeReportId && !showComposer
+                    r.id === report?.id && !showComposer
                       ? 'bg-[#6e7bf2]/15 text-slate-100 ring-1 ring-[#6e7bf2]/40'
                       : 'text-slate-300 hover:bg-[#16181d]'
                   }`}

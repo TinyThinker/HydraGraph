@@ -9,6 +9,7 @@ import { SettingsModal } from './SettingsModal'
 import { TreeSwitcher } from './TreeSwitcher'
 import { SearchBar } from './SearchBar'
 import { HeaderMoreMenu } from './HeaderMoreMenu'
+import { BuildStamp } from './BuildStamp'
 import { CostReceipt } from './CostReceipt'
 import { ProviderBanner } from './ProviderBanner'
 import { StorageBanner } from './StorageBanner'
@@ -53,8 +54,9 @@ export function HeaderBar() {
   return (
     <>
       <div className="h-12 flex items-center justify-between gap-3 px-4 border-b border-[#22252e] bg-[#101114]">
-        <div className="flex-1 min-w-0 flex items-center">
+        <div className="flex-1 min-w-0 flex items-center gap-2">
           <TreeSwitcher />
+          <BuildStamp />
         </div>
         <div className="shrink-0 flex items-center gap-0.5 rounded-full border border-[#22252e] bg-[#090a0c] p-0.5">
           {STAGES.map(({ id, label, keyHint, Icon }) => {

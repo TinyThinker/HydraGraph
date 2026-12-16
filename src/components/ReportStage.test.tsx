@@ -118,4 +118,35 @@ describe('ReportStage', () => {
     expect(state.composing).toBe(false)
     expect(state.error).toBeNull()
   })
+
+  it('auto-displays the first existing report when activeReportId is null and not composing', () => {
+    const existingTree = useTreeStore.getState().trees[0]
+    useTreeStore.setState({
+      trees: [
+        {
+          ...existingTree,
+          reports: [
+            {
+              id: 'rep-seeded',
+              createdAt: 1,
+              updatedAt: 1,
+              title: 'Seeded Synthesis',
+              leafIds: ['r1'],
+              brief: 'Brief',
+              provider: 'openrouter',
+              model: 'openai/gpt-4o-mini',
+              text: '# Seeded Synthesis\n\nBody with [t1].',
+              status: 'idle',
+              sourceDigest: 'deadbeef',
+            },
+          ],
+        },
+      ],
+    })
+    useReportStore.setState({ composing: false, activeReportId: null, generating: false })
+
+    render(<ReportStage />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Seeded Synthesis' })).toBeInTheDocument()
+    expect(screen.getByText(/Body with \[t1\]/)).toBeInTheDocument()
+  })
 })
