@@ -45,12 +45,15 @@ describe('TurnNodeComponent', () => {
     useTreeStore.setState({ nodes: new Map(), liveText: new Map() })
   })
 
-  it('always shows modelUsed even when it matches defaultModel, falling back to defaultModel when empty', () => {
-    const { rerender } = render(
+  it('renders rectangular rounded-xl card and always shows modelUsed, falling back to defaultModel when empty', () => {
+    const { container, rerender } = render(
       <ReactFlowProvider>
         <TurnNodeComponent {...makeProps({ modelUsed: DEFAULT_SETTINGS.defaultModel })} />
       </ReactFlowProvider>,
     )
+    const card = container.querySelector('[class*="rounded-xl"]')
+    expect(card).toBeInTheDocument()
+    expect(container.querySelector('[class*="rounded-full"]')).not.toBe(card)
     expect(screen.getByText(DEFAULT_SETTINGS.defaultModel)).toBeInTheDocument()
 
     rerender(

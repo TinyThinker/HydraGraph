@@ -74,9 +74,14 @@ describe('ReportStage', () => {
     await db.delete()
   })
 
-  it('renders inline and round-trips Pick on map -> Back to Report', () => {
+  it('renders left REPORTS and BRANCHES sidebar with composer and round-trips Pick on map -> Back to Report', () => {
     const { container } = render(<ReportStage />)
     expect(container.firstElementChild?.className).not.toMatch(/\bfixed\b/)
+
+    expect(screen.getByText(/^REPORTS$/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /\+ New/i })).toBeInTheDocument()
+    expect(screen.getByText(/^BRANCHES$/i)).toBeInTheDocument()
+    expect(screen.getByText(/New synthesis report/i)).toBeInTheDocument()
 
     const pickBtn = screen.getByRole('button', { name: /Pick on map/i })
     fireEvent.click(pickBtn)

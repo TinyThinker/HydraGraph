@@ -63,11 +63,14 @@ describe('CompareStage', () => {
     })
   })
 
-  it('renders inline with Fork switcher, prompt deduplication, persona snippet labels, and Continue -> to Thread', () => {
+  it('renders inline with Fork pill buttons, prompt deduplication, persona snippet labels, and Continue -> in card header', () => {
     const { container } = render(<CompareStage />)
 
     expect(container.firstElementChild?.className).not.toMatch(/\bfixed\b/)
-    expect(screen.getByLabelText(/Fork/i)).toBeInTheDocument()
+    expect(screen.getByText(/Fork:/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Root.*2/i })).toBeInTheDocument()
+    const secondForkPill = screen.getByRole('button', { name: /Shared prompt.*2/i })
+    expect(secondForkPill).toBeInTheDocument()
 
     // Identical prompt deduplicated once at the top
     expect(screen.getAllByText('Shared prompt?')).toHaveLength(1)
@@ -77,8 +80,16 @@ describe('CompareStage', () => {
     expect(screen.getAllByText(/Optimist builder/).length).toBeGreaterThanOrEqual(2)
 
     const continueBtns = screen.getAllByRole('button', { name: /Continue/i })
+    const firstCard = continueBtns[0].closest('[data-node-id="a1"]')
+    expect(firstCard?.firstElementChild).toContainElement(continueBtns[0])
+
     fireEvent.click(continueBtns[0])
     expect(useSelectionStore.getState().selectedNodeId).toBe('a1')
     expect(useStageStore.getState().stage).toBe('thread')
+
+    // Clicking second fork pill switches active fork
+    useStageStore.setState({ stage: 'compare' })
+    fireEvent.click(secondForkPill)
+    expect(useCompareStore.getState().anchorId).toBe('b1')
   })
 })

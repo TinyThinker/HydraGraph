@@ -47,19 +47,26 @@ describe('MapStage', () => {
     expect(screen.queryByRole('button', { name: /Open Thread/i })).not.toBeInTheDocument()
   })
 
-  it('shows bottom action dock on node selection without wrapping and opens Thread on click', () => {
+  it('shows bottom action dock on node selection without wrapping, opens Thread on click, and deselects on ×', () => {
     useSelectionStore.setState({ selectedNodeId: 'a' })
     render(<MapStage />)
 
     const openThreadBtn = screen.getByRole('button', { name: /Open Thread/i })
     const compareBtn = screen.getByRole('button', { name: /Compare/i })
+    const closeBtn = screen.getByRole('button', { name: /Close|Deselect|×/i })
     expect(openThreadBtn).toBeInTheDocument()
     expect(compareBtn).toBeInTheDocument()
+    expect(closeBtn).toBeInTheDocument()
     expect(openThreadBtn.closest('[data-testid="map-action-dock"]')?.className).toMatch(
       /whitespace-nowrap/,
     )
 
-    fireEvent.click(openThreadBtn)
+    fireEvent.click(closeBtn)
+    expect(useSelectionStore.getState().selectedNodeId).toBeNull()
+    expect(screen.queryByRole('button', { name: /Open Thread/i })).not.toBeInTheDocument()
+
+    useSelectionStore.setState({ selectedNodeId: 'a' })
+    fireEvent.click(screen.getByRole('button', { name: /Open Thread/i }))
     expect(useStageStore.getState().stage).toBe('thread')
   })
 

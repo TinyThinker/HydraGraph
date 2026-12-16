@@ -46,18 +46,28 @@ describe('ThreadStage', () => {
     useSelectionStore.setState({ selectedNodeId: 'c1' })
   })
 
-  it('renders 65ch stream, truncating breadcrumbs, collapsible [ TreeSidebar, and active-turn dispatch controls', () => {
+  it('renders 65ch stream, truncating breadcrumbs + Full Map, BRANCHES sidebar, Dispatch toggle, and [ shortcut', () => {
     const { container } = render(<ThreadStage />)
 
     expect(container.querySelector('.max-w-\\[65ch\\]')).toBeInTheDocument()
     expect(container.querySelector('[data-testid="thread-breadcrumbs"] .truncate')).toBeInTheDocument()
 
+    expect(screen.getByText(/BRANCHES \(2\)/i)).toBeInTheDocument()
+    expect(screen.getByText(/Select text to branch/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Outline/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Graph/i })).toBeInTheDocument()
     expect(screen.getByPlaceholderText(/Write a follow-up/i)).toBeInTheDocument()
 
+    // Dispatch controls hidden until Dispatch toggle is clicked
+    expect(screen.queryByText(/Changes apply on the next Regenerate/i)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Dispatch/i }))
+    expect(screen.getByText(/Changes apply on the next Regenerate/i)).toBeInTheDocument()
+
     fireEvent.keyDown(window, { key: '[' })
     expect(useStageStore.getState().sidebarOpen).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: /Full Map/i }))
+    expect(useStageStore.getState().stage).toBe('map')
   })
 })
 
