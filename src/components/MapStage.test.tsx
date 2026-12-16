@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MapStage } from './MapStage'
 import { useStageStore } from '../store/useStageStore'
 import { useTreeStore } from '../store/useTreeStore'
@@ -65,7 +65,9 @@ describe('MapStage', () => {
     expect(useSelectionStore.getState().selectedNodeId).toBeNull()
     expect(screen.queryByRole('button', { name: /Open Thread/i })).not.toBeInTheDocument()
 
-    useSelectionStore.setState({ selectedNodeId: 'a' })
+    act(() => {
+      useSelectionStore.setState({ selectedNodeId: 'a' })
+    })
     fireEvent.click(screen.getByRole('button', { name: /Open Thread/i }))
     expect(useStageStore.getState().stage).toBe('thread')
   })
