@@ -6,6 +6,12 @@ export const MIN_FOCUS_ZOOM = 0.9
 export const FOCUS_DURATION = 450
 
 /**
+ * Asymmetric fitView padding so the bottom floating action dock and MiniMap
+ * don't cover the lowest rows of a tree on initial load or fit-to-screen.
+ */
+export const FIT_VIEW_PADDING = { top: 0.08, right: 0.08, bottom: 0.22, left: 0.08 } as const
+
+/**
  * Compute the `setCenter` target that puts a node's box centre in the middle of
  * the viewport. Zoom is preserved when the user is already at/above
  * MIN_FOCUS_ZOOM and only clamped *up* when they are zoomed further out — a user

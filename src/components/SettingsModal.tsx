@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { X } from 'lucide-react'
-import { useSettingsStore } from '../store/settingsStore'
+import { DEFAULT_SETTINGS, useSettingsStore } from '../store/settingsStore'
 import { ProviderSelect } from './ProviderSelect'
 import { ModelSelect } from './ModelSelect'
 import { SettingsCredentialField } from './SettingsCredentialField'
@@ -24,6 +24,7 @@ const EMPTY_DRAFT = {
   openRouterBaseUrl: '',
   ollamaBaseUrl: '',
   defaultModel: '',
+  defaultModels: { ...DEFAULT_SETTINGS.defaultModels } as Record<LLMProvider, string>,
 }
 
 export function SettingsModal({ open, onClose }: SettingsModalProps) {
@@ -47,12 +48,18 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
       return
     }
     const s = useSettingsStore.getState().settings
+    const defaultModels: Record<LLMProvider, string> = {
+      openrouter: s.defaultModels?.openrouter ?? DEFAULT_SETTINGS.defaultModels?.openrouter ?? '',
+      ollama: s.defaultModels?.ollama ?? DEFAULT_SETTINGS.defaultModels?.ollama ?? '',
+      [s.provider]: s.defaultModel,
+    }
     setDraft({
       provider: s.provider,
       openRouterApiKey: s.openRouterApiKey ?? '',
       openRouterBaseUrl: s.openRouterBaseUrl ?? '',
       ollamaBaseUrl: s.ollamaBaseUrl,
       defaultModel: s.defaultModel,
+      defaultModels,
     })
   }, [open, resetTest])
 
@@ -63,12 +70,17 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
   const handleSave = async () => {
     setSaving(true)
     try {
+      const trimmedModel = draft.defaultModel.trim()
       await updateSettings({
         provider: draft.provider,
         openRouterApiKey: draft.openRouterApiKey.trim() || undefined,
         openRouterBaseUrl: draft.openRouterBaseUrl.trim() || undefined,
         ollamaBaseUrl: draft.ollamaBaseUrl.trim(),
-        defaultModel: draft.defaultModel.trim(),
+        defaultModel: trimmedModel,
+        defaultModels: {
+          ...draft.defaultModels,
+          [draft.provider]: trimmedModel,
+        },
       })
       onClose()
     } finally {
@@ -92,6 +104,8 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
           <h2 className="text-lg font-semibold text-slate-200">Settings</h2>
           <button
+            type="button"
+            aria-label="Close"
             onClick={onClose}
             className="text-slate-400 hover:text-slate-300 transition-colors p-1"
           >
@@ -99,49 +113,73 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
           </button>
         </div>
 
-        <div className="px-6 py-4 space-y-4 max-h-[60vh] overflow-y-auto">
-          <SettingsSteps steps={setup.steps} current={setup.current} />
-          <ProviderSelect
-            value={draft.provider}
-            onChange={(value) => setDraft((prev) => ({ ...prev, provider: value }))}
-          />
-
-          <SettingsCredentialField
-            provider={draft.provider}
-            openRouterApiKey={draft.openRouterApiKey}
-            openRouterBaseUrl={draft.openRouterBaseUrl}
-            ollamaBaseUrl={draft.ollamaBaseUrl}
-            onChange={setField}
-            ollamaHintOpen={test.result?.ok === false && test.result.kind === 'network'}
-            guidance={
-              <KeyGuidance
-                openRouterBaseUrl={draft.openRouterBaseUrl}
-                hasStoredKey={Boolean(settings.openRouterApiKey?.trim())}
-                onForget={() => void handleForget()}
-              />
-            }
-          />
-          <ConnectionTest state={test.state} result={test.result} onRun={() => void test.run()} />
-
-          <div>
-            <label
-              htmlFor="settings-default-model"
-              className="block text-xs font-medium text-slate-400 mb-2"
-            >
-              Default model
-            </label>
-            <ModelSelect
-              id="settings-default-model"
-              ariaLabel="Default model"
-              provider={draft.provider}
-              value={draft.defaultModel}
-              onChange={(m) => setDraft((d) => ({ ...d, defaultModel: m }))}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void handleSave()
+          }}
+        >
+          <div className="px-6 py-4 space-y-4 max-h-[60vh] overflow-y-auto">
+            <SettingsSteps steps={setup.steps} current={setup.current} />
+            <ProviderSelect
+              value={draft.provider}
+              onChange={(nextProvider) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  provider: nextProvider,
+                  defaultModel:
+                    prev.defaultModels[nextProvider] ?? DEFAULT_SETTINGS.defaultModels?.[nextProvider] ?? '',
+                  defaultModels: {
+                    ...prev.defaultModels,
+                    [prev.provider]: prev.defaultModel,
+                  },
+                }))
+              }
             />
-          </div>
-          <DataLocationNote />
-        </div>
 
-        <SettingsFooter saving={saving} onCancel={onClose} onSave={() => void handleSave()} />
+            <SettingsCredentialField
+              provider={draft.provider}
+              openRouterApiKey={draft.openRouterApiKey}
+              openRouterBaseUrl={draft.openRouterBaseUrl}
+              ollamaBaseUrl={draft.ollamaBaseUrl}
+              onChange={setField}
+              ollamaHintOpen={test.result?.ok === false && test.result.kind === 'network'}
+              guidance={
+                <KeyGuidance
+                  openRouterBaseUrl={draft.openRouterBaseUrl}
+                  hasStoredKey={Boolean(settings.openRouterApiKey?.trim())}
+                  onForget={() => void handleForget()}
+                />
+              }
+            />
+            <ConnectionTest state={test.state} result={test.result} onRun={() => void test.run()} />
+
+            <div>
+              <label
+                htmlFor="settings-default-model"
+                className="block text-xs font-medium text-slate-400 mb-2"
+              >
+                Default model
+              </label>
+              <ModelSelect
+                id="settings-default-model"
+                ariaLabel="Default model"
+                provider={draft.provider}
+                value={draft.defaultModel}
+                onChange={(m) =>
+                  setDraft((d) => ({
+                    ...d,
+                    defaultModel: m,
+                    defaultModels: { ...d.defaultModels, [d.provider]: m },
+                  }))
+                }
+              />
+            </div>
+            <DataLocationNote />
+          </div>
+
+          <SettingsFooter saving={saving} onCancel={onClose} />
+        </form>
       </div>
     </div>
   )

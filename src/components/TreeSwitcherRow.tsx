@@ -69,8 +69,9 @@ export function TreeSwitcherRow({ tree, isActive, onSelect, onClosePanel }: Tree
     <div className="px-3 py-2 hover:bg-slate-800 transition-colors">
       <div className="flex items-start gap-2">
         <button
+          type="button"
           onClick={onSelect}
-          className={`flex-1 text-left transition-colors ${
+          className={`flex-1 min-w-0 text-left transition-colors ${
             isActive ? 'text-indigo-300 font-medium' : 'text-slate-300'
           }`}
         >

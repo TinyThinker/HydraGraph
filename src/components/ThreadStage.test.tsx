@@ -69,6 +69,40 @@ describe('ThreadStage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Full Map/i }))
     expect(useStageStore.getState().stage).toBe('map')
   })
+
+  it('renders persona badge on sibling nodes and tree rails when Graph tab is active', () => {
+    useTreeStore.setState({
+      nodes: new Map([
+        ['root', makeNode({ id: 'root', userPrompt: 'Root topic', childrenIds: ['c1', 'c2'] })],
+        [
+          'c1',
+          makeNode({
+            id: 'c1',
+            parentId: 'root',
+            userPrompt: 'Same prompt',
+            systemPromptOverride: 'Performance Engineer',
+          }),
+        ],
+        [
+          'c2',
+          makeNode({
+            id: 'c2',
+            parentId: 'root',
+            userPrompt: 'Same prompt',
+            systemPromptOverride: 'Security Auditor',
+          }),
+        ],
+      ]),
+    })
+
+    const { container } = render(<ThreadStage />)
+    expect(screen.getByText('Performance Engineer')).toBeInTheDocument()
+    expect(screen.getByText('Security Auditor')).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-testid="tree-graph-rails"]')).toHaveLength(0)
+
+    fireEvent.click(screen.getByRole('button', { name: /Graph/i }))
+    expect(container.querySelectorAll('[data-testid="tree-graph-rails"]')).toHaveLength(2)
+  })
 })
 
 describe('CodeBlock', () => {

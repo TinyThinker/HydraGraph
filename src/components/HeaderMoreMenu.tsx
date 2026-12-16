@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { LayoutGrid, MoreHorizontal } from 'lucide-react'
 import { ExportButton } from './ExportButton'
 import { ImportButton } from './ImportButton'
+import { useOutsideDismiss } from './useOutsideDismiss'
 
 export function HeaderMoreMenu({ onRelayout }: { onRelayout: () => void }) {
   const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setOpen(false), [])
+  useOutsideDismiss(open, menuRef, close)
 
   return (
-    <div className="relative">
+    <div ref={menuRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

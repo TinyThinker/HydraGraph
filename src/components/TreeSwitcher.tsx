@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { ChevronDown, Plus, Sparkles } from 'lucide-react'
 import { useTreeStore } from '../store/useTreeStore'
 import { TreeSwitcherRow } from './TreeSwitcherRow'
+import { useOutsideDismiss } from './useOutsideDismiss'
 
 export function TreeSwitcher() {
   const [open, setOpen] = useState(false)
@@ -16,26 +17,9 @@ export function TreeSwitcher() {
   const activeTree = activeTreeId ? trees.find((t) => t.id === activeTreeId) : null
   const sorted = [...trees].sort((a, b) => b.updatedAt - a.updatedAt)
 
-  // Close on outside click or Escape
-  useEffect(() => {
-    if (!open) return
-
-    const handleMouseDown = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-
-    document.addEventListener('mousedown', handleMouseDown)
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', handleMouseDown)
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [open])
+  // Close on outside click, focus shift, or Escape
+  const close = useCallback(() => setOpen(false), [])
+  useOutsideDismiss(open, containerRef, close)
 
   const handleNewTree = async () => {
     const title = window.prompt('New tree title', 'New Research')
@@ -46,13 +30,15 @@ export function TreeSwitcher() {
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative min-w-0">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="text-slate-200 font-medium flex items-center gap-1.5 hover:text-white transition-colors"
+        title={activeTree?.title ?? 'Untitled'}
+        className="text-slate-200 font-medium flex items-center gap-1.5 hover:text-white transition-colors min-w-0 max-w-[16rem] sm:max-w-[20rem]"
       >
-        {activeTree?.title ?? 'Untitled'}
-        <ChevronDown size={16} />
+        <span className="truncate">{activeTree?.title ?? 'Untitled'}</span>
+        <ChevronDown size={16} className="shrink-0" />
       </button>
 
       {open && (

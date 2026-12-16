@@ -29,7 +29,7 @@ export function CompareColumn({
   return (
     <div
       data-node-id={node.id}
-      className="w-80 shrink-0 flex flex-col border border-[#22252e] rounded-xl bg-[#101114] overflow-hidden"
+      className="flex-1 min-w-[20rem] max-w-[36rem] flex flex-col border border-[#22252e] rounded-xl bg-[#101114] overflow-hidden"
     >
       <div className="shrink-0 flex items-start justify-between gap-2 border-b border-[#22252e] px-3.5 py-2.5">
         <div className="min-w-0 flex-1">
@@ -68,7 +68,7 @@ export function CompareColumn({
           {node.userPrompt}
         </p>
       )}
-      <div className="flex-1 min-h-0 overflow-y-auto px-3.5 py-3 text-sm text-slate-200">
+      <div className="flex-1 min-h-0 min-w-0 overflow-y-auto px-3.5 py-3 text-sm text-slate-200">
         {node.status === 'error' ? (
           <p className="text-red-400 whitespace-pre-wrap break-words">
             {node.errorMessage || 'Generation failed.'}

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import { useTreeStore } from '../store/useTreeStore'
+import { FIT_VIEW_PADDING } from '../lib/viewportCenter'
 
 export function CanvasFitter() {
   const nonce = useTreeStore((s) => s.fitViewNonce)
@@ -8,7 +9,7 @@ export function CanvasFitter() {
 
   useEffect(() => {
     if (nonce > 0) {
-      fitView({ duration: 400 })
+      fitView({ padding: FIT_VIEW_PADDING, duration: 400 })
     }
   }, [nonce, fitView])
 

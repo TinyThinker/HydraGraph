@@ -9,6 +9,7 @@ interface MaskedInputProps {
   onToggleShow: () => void
   /** Optional id, wired to the label's `htmlFor` for accessible lookup. */
   id?: string
+  name?: string
 }
 
 export function MaskedInput({
@@ -19,6 +20,7 @@ export function MaskedInput({
   showPassword,
   onToggleShow,
   id,
+  name,
 }: MaskedInputProps) {
   return (
     <div>
@@ -28,14 +30,18 @@ export function MaskedInput({
       <div className="flex gap-2 items-center">
         <input
           id={id}
+          name={name ?? id}
           type={showPassword ? 'text' : 'password'}
+          autoComplete="off"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           placeholder={placeholder}
         />
         <button
+          type="button"
           onClick={onToggleShow}
+          aria-label={showPassword ? 'Hide value' : 'Show value'}
           className="text-slate-400 hover:text-slate-300 transition-colors p-2"
         >
           {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}

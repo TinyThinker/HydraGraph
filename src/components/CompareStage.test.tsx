@@ -81,6 +81,9 @@ describe('CompareStage', () => {
 
     const continueBtns = screen.getAllByRole('button', { name: /Continue/i })
     const firstCard = continueBtns[0].closest('[data-node-id="a1"]')
+    expect(firstCard?.className).toContain('flex-1')
+    expect(firstCard?.className).toContain('min-w-[20rem]')
+    expect(firstCard?.className).toContain('max-w-[36rem]')
     expect(firstCard?.firstElementChild).toContainElement(continueBtns[0])
 
     fireEvent.click(continueBtns[0])

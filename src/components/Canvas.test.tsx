@@ -12,6 +12,7 @@ vi.mock('@xyflow/react', () => ({
   Controls: () => <div data-testid="rf-controls" />,
   MiniMap: () => <div data-testid="rf-minimap" />,
   useReactFlow: () => ({ fitView: vi.fn(), setViewport: vi.fn(), setCenter: vi.fn(), getZoom: () => 1 }),
+  useNodesInitialized: () => true,
   useOnSelectionChange: () => {},
   useStore: (selector: (s: { transform: [number, number, number] }) => unknown) =>
     selector({ transform: [0, 0, 1] }),

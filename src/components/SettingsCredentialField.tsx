@@ -65,6 +65,7 @@ export function SettingsCredentialField({
           </label>
           <input
             id="settings-ollama-url"
+            name="ollamaBaseUrl"
             type="text"
             value={ollamaBaseUrl}
             onChange={(e) => onChange('ollamaBaseUrl', e.target.value)}
@@ -102,6 +103,7 @@ export function SettingsCredentialField({
           </label>
           <input
             id="settings-openrouter-url"
+            name="openRouterBaseUrl"
             type="text"
             value={openRouterBaseUrl}
             onChange={(e) => onChange('openRouterBaseUrl', e.target.value)}

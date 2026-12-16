@@ -51,6 +51,7 @@ export function ModelSelect({
     <>
       <input
         id={fieldId}
+        name={fieldId}
         type="text"
         list={isOpenRouter ? listId : undefined}
         className={`${BASE} ${className ?? 'w-full'}`}

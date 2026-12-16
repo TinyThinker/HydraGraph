@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, waitFor } from '@testing-library/react'
 import { CanvasViewport } from './CanvasViewport'
+import { FIT_VIEW_PADDING } from '../lib/viewportCenter'
 import { useTreeStore } from '../store/useTreeStore'
 import { db } from '../db/ChatDatabase'
 
@@ -12,6 +13,7 @@ vi.mock('@xyflow/react', () => ({
     fitView: fitViewMock,
     setViewport: setViewportMock,
   }),
+  useNodesInitialized: () => true,
   useStore: (selector: (s: { transform: [number, number, number] }) => unknown) =>
     selector({ transform: [0, 0, 1] }),
 }))
@@ -55,10 +57,12 @@ describe('CanvasViewport', () => {
   it('fits and centers the tree on first opening after switching trees', async () => {
     const { rerender } = render(<CanvasViewport />)
     await waitFor(() => expect(fitViewMock).toHaveBeenCalledTimes(1))
+    expect(fitViewMock).toHaveBeenLastCalledWith({ padding: FIT_VIEW_PADDING })
 
     useTreeStore.setState({ activeTreeId: 't2' })
     rerender(<CanvasViewport />)
 
     await waitFor(() => expect(fitViewMock).toHaveBeenCalledTimes(2))
+    expect(fitViewMock).toHaveBeenLastCalledWith({ padding: FIT_VIEW_PADDING })
   })
 })

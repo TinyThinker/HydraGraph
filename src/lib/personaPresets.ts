@@ -30,3 +30,11 @@ export const PERSONA_PRESETS: PersonaPreset[] = [
       'Explain for a smart non-expert. No jargon without a one-line definition. Prefer concrete examples over abstractions.',
   },
 ]
+
+export function personaLabel(override: string | undefined): string | null {
+  const trimmed = override?.trim()
+  if (!trimmed) return null
+  const preset = PERSONA_PRESETS.find((p) => p.prompt === trimmed)
+  if (preset) return preset.label
+  return trimmed.length > 28 ? `${trimmed.slice(0, 28)}…` : trimmed
+}

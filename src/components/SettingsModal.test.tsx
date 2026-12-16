@@ -125,4 +125,19 @@ describe('SettingsModal — provider-linked credential field', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh prices' }))
     expect(spy).toHaveBeenCalledWith(true)
   })
+
+  it('switches Default model to Ollama default when switching to Ollama and wraps inputs in a form with names', () => {
+    render(<SettingsModal open onClose={() => {}} />)
+
+    const apiKey = screen.getByLabelText('OpenRouter API key')
+    expect(apiKey.closest('form')).not.toBeNull()
+    expect(apiKey).toHaveAttribute('name', 'settings-openrouter-key')
+
+    const defaultModel = screen.getByLabelText('Default model') as HTMLInputElement
+    expect(defaultModel.value).toBe('openai/gpt-4o-mini')
+
+    fireEvent.change(screen.getByLabelText('Provider'), { target: { value: 'ollama' } })
+    expect(defaultModel.value).toBe('llama3')
+    expect(screen.getByLabelText('Ollama URL')).toHaveAttribute('name', 'ollamaBaseUrl')
+  })
 })
