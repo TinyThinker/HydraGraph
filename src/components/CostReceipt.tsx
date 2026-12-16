@@ -35,7 +35,7 @@ export function CostReceipt() {
         Reports · {reportCost.count}
         {reportCost.unpriced > 0 && <span className="text-slate-500"> ({reportCost.unpriced} unpriced)</span>}
       </span>
-      <span>{formatUSD(reportCost.costUSD)}</span>
+      <span className="shrink-0 whitespace-nowrap text-right">{formatUSD(reportCost.costUSD)}</span>
     </div>
   )
 
@@ -50,7 +50,7 @@ export function CostReceipt() {
   }, [nodes])
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-md p-3 text-xs tabular-nums text-slate-300 w-80">
+    <div className="bg-slate-900 border border-slate-800 rounded-md p-3 text-xs tabular-nums text-slate-300 w-96">
       {summary.pricedTurns === 0 ? (
         <>
           <div className="text-slate-500">No priced turns yet.</div>
@@ -62,22 +62,22 @@ export function CostReceipt() {
             <span>
               This tree · {turns} turns · {forks} forks
             </span>
-            <span>{formatUSD(summary.actual)}</span>
+            <span className="shrink-0 whitespace-nowrap text-right">{formatUSD(summary.actual)}</span>
           </div>
           {reportsRow}
           <div className="flex justify-between gap-4 mt-1" title={COUNTERFACTUAL_DETAIL}>
             <span>
               Same {turns} turns, one linear thread <span className="text-slate-500">(est.)</span>
             </span>
-            <span>~{formatUSD(summary.counterfactual)}</span>
+            <span className="shrink-0 whitespace-nowrap text-right">~{formatUSD(summary.counterfactual)}</span>
           </div>
           {summary.saved > 0 ? (
             <div
               className="flex justify-between gap-4 mt-1 text-emerald-400"
               title={COUNTERFACTUAL_DETAIL}
             >
-              <span>Context you didn't pay for</span>
-              <span>
+              <span className="whitespace-nowrap">Context you didn't pay for</span>
+              <span className="shrink-0 whitespace-nowrap text-right">
                 ~{formatUSD(summary.saved)} saved · ~{Math.round(summary.savedPct * 100)}%
               </span>
             </div>

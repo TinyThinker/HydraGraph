@@ -29,4 +29,29 @@ describe('TreeSwitcher', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByText('New tree')).not.toBeInTheDocument()
   })
+
+  it('closes on outside pointerdown and focusin, and truncates long tree titles', () => {
+    render(
+      <div>
+        <TreeSwitcher />
+        <input aria-label="Search" />
+      </div>,
+    )
+
+    const trigger = screen.getByRole('button', { name: /Active Tree/i })
+    expect(trigger.querySelector('.truncate')).toBeInTheDocument()
+
+    fireEvent.click(trigger)
+    expect(screen.getByText('New tree')).toBeInTheDocument()
+
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByText('New tree')).not.toBeInTheDocument()
+
+    fireEvent.click(trigger)
+    expect(screen.getByText('New tree')).toBeInTheDocument()
+
+    const search = screen.getByRole('textbox', { name: 'Search' })
+    fireEvent.focusIn(search)
+    expect(screen.queryByText('New tree')).not.toBeInTheDocument()
+  })
 })

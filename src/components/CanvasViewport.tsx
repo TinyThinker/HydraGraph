@@ -1,23 +1,29 @@
 import { useEffect, useRef } from 'react'
-import { useReactFlow, useStore } from '@xyflow/react'
+import { useNodesInitialized, useReactFlow, useStore } from '@xyflow/react'
 import { useTreeStore } from '../store/useTreeStore'
 import { useSelectionStore } from '../store/useSelectionStore'
 import { useSettingsStore } from '../store/settingsStore'
 import { useReaderPanel } from './useReaderPanel'
 import { resolveNavTarget, isTypingTarget } from '../lib/treeNav'
+import { FIT_VIEW_PADDING } from '../lib/viewportCenter'
 import { db } from '../db/ChatDatabase'
 
 export function CanvasViewport() {
   const activeTreeId = useTreeStore((s) => s.activeTreeId)
   const { fitView } = useReactFlow()
+  const nodesInitialized = useNodesInitialized()
   const transform = useStore((s) => s.transform)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const fittedTreeRef = useRef<string | null>(null)
 
-  // A. Fit and center the tree on first opening or after switching trees
+  // A. Fit and center the tree on first opening or after switching trees,
+  // once React Flow has measured the nodes.
   useEffect(() => {
-    if (!activeTreeId) return
-    fitView({ padding: 0.2 })
-  }, [activeTreeId, fitView])
+    if (!activeTreeId || !nodesInitialized) return
+    if (fittedTreeRef.current === activeTreeId) return
+    fittedTreeRef.current = activeTreeId
+    fitView({ padding: FIT_VIEW_PADDING })
+  }, [activeTreeId, nodesInitialized, fitView])
 
   // B. Persist viewport on pan/zoom (debounced)
   useEffect(() => {

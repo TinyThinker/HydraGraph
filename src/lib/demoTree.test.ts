@@ -5,6 +5,7 @@ import { BUNDLED_CATALOG } from './bundledCatalog'
 import { parseImportDoc, buildExportDoc, serializeExportDoc } from './treeExport'
 import { treeCostSummary } from './treeCost'
 import { turnCostUSD } from './pricing'
+import { collectReportTurns, reportSourceDigest } from './reportContext'
 import type { TurnNode } from '../types'
 
 const NOW = Date.UTC(2026, 8, 18, 15, 0, 0)
@@ -139,5 +140,23 @@ describe('isDemoTree', () => {
     expect(isDemoTree('some-other-tree')).toBe(false)
     expect(isDemoTree(null)).toBe(false)
     expect(isDemoTree(undefined)).toBe(false)
+  })
+})
+
+describe('demo tree canned report', () => {
+  it('seeds a pre-generated synthesis report with valid digest and [tN] citations', () => {
+    const { tree, nodes } = buildDemoTree(NOW)
+    expect(tree.reports).toHaveLength(1)
+    const report = tree.reports![0]
+    expect(report.status).toBe('idle')
+    expect(report.title).toContain('Metrics Pipeline Synthesis')
+    expect(report.leafIds.length).toBeGreaterThanOrEqual(3)
+    const turns = collectReportTurns(report.leafIds, asMap(nodes))
+    expect(turns.length).toBeGreaterThanOrEqual(6)
+    expect(report.sourceDigest).toBe(reportSourceDigest(turns))
+    expect(report.text).toMatch(/\[t1\]/)
+    expect(report.text).toMatch(/\[t\d+/)
+    expect(report.inputTokens).toBeGreaterThan(0)
+    expect(report.outputTokens).toBeGreaterThan(0)
   })
 })

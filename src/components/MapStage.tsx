@@ -55,7 +55,7 @@ export function MapStage() {
         </div>
       )}
 
-      {selectedNode && (
+      {selectedNode && !reportSelecting && (
         <div
           data-testid="map-action-dock"
           className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 whitespace-nowrap rounded-2xl border border-[#22252e] bg-[#16181d]/95 px-3.5 py-2 shadow-2xl"

@@ -21,6 +21,7 @@ export function ProviderSelect({ value, onChange }: ProviderSelectProps) {
       </label>
       <select
         id="settings-provider"
+        name="provider"
         value={value}
         onChange={(e) => onChange(e.target.value as LLMProvider)}
         className="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"

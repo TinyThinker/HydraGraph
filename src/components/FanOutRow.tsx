@@ -43,7 +43,7 @@ export function FanOutRow({ index, variant, onChange, onRemove, canRemove }: Fan
         provider={variant.provider ?? 'openrouter'}
         value={variant.model ?? ''}
         ariaLabel={`Variant ${index + 1} model`}
-        className="flex-1 min-w-[8rem]"
+        className="flex-1 min-w-[13rem]"
         onChange={(model) => onChange({ model: model || null })}
       />
 

@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
+import { Check } from 'lucide-react'
 import { useReportStore } from '../store/useReportStore'
 import { useTreeStore } from '../store/useTreeStore'
 import { useStageStore } from '../store/useStageStore'
 import { stationSummary } from '../lib/stationSummary'
+import { personaLabel } from '../lib/personaPresets'
 import { ReportComposer } from './ReportComposer'
 import { ReportView } from './ReportView'
 
@@ -14,7 +16,10 @@ export function ReportStage() {
   const leafIds = useReportStore((s) => s.leafIds)
   const nodes = useTreeStore((s) => s.nodes)
   const tree = useTreeStore((s) => s.trees.find((t) => t.id === s.activeTreeId))
-  const report = tree?.reports?.find((r) => r.id === activeReportId)
+  const reports = tree?.reports ?? []
+  const report =
+    reports.find((r) => r.id === activeReportId) ??
+    (!composing && !generating ? reports[0] : undefined)
 
   const branches = useMemo(
     () => Array.from(nodes.values()).filter((n) => n.childrenIds.length === 0),
@@ -32,7 +37,6 @@ export function ReportStage() {
   const showComposer = composing || (!report && !generating)
   const { compose, cancel, stopSelecting, setActiveReport, toggle, startSelecting } =
     useReportStore.getState()
-  const reports = tree.reports ?? []
 
   return (
     <div className="flex-1 min-h-0 flex h-full w-full bg-[#090a0c] overflow-hidden">
@@ -60,7 +64,7 @@ export function ReportStage() {
                   type="button"
                   onClick={() => setActiveReport(r.id)}
                   className={`w-full truncate rounded px-2 py-1 text-left text-xs transition-colors ${
-                    r.id === activeReportId && !showComposer
+                    r.id === report?.id && !showComposer
                       ? 'bg-[#6e7bf2]/15 text-slate-100 ring-1 ring-[#6e7bf2]/40'
                       : 'text-slate-300 hover:bg-[#16181d]'
                   }`}
@@ -91,20 +95,47 @@ export function ReportStage() {
             )}
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto space-y-1">
-            {branches.map((b) => (
-              <label
-                key={b.id}
-                className="flex items-center gap-2 rounded px-1.5 py-1 text-xs text-slate-300 hover:bg-[#16181d] cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={leafIds.includes(b.id)}
-                  onChange={() => toggle(b.id)}
-                  className="accent-[#6e7bf2]"
-                />
-                <span className="truncate">{stationSummary(b)}</span>
-              </label>
-            ))}
+            {branches.map((b) => {
+              const checked = leafIds.includes(b.id)
+              const persona = personaLabel(b.systemPromptOverride)
+              const shortModel = b.modelUsed.split('/').pop() || b.modelUsed
+              return (
+                <label
+                  key={b.id}
+                  className="flex items-start gap-2 rounded px-1.5 py-1.5 text-xs text-slate-300 hover:bg-[#16181d] cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggle(b.id)}
+                    className="sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-colors ${
+                      checked
+                        ? 'border-[#6e7bf2] bg-[#6e7bf2] text-white'
+                        : 'border-[#2e323e] bg-[#090a0c]'
+                    }`}
+                  >
+                    {checked && <Check size={10} strokeWidth={3} />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate">{stationSummary(b)}</div>
+                    {(persona || shortModel) && (
+                      <div className="flex items-center gap-1.5 text-[10px] mt-0.5">
+                        {persona && <span className="truncate text-[#8e98f5]">{persona}</span>}
+                        {shortModel && (
+                          <span className="shrink-0 truncate max-w-[96px] text-slate-500">
+                            {shortModel}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </label>
+              )
+            })}
           </div>
         </div>
       </aside>

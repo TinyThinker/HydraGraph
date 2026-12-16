@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { HeaderBar } from './HeaderBar'
 import { useSettingsStore, DEFAULT_SETTINGS } from '../store/settingsStore'
 import { useTreeStore } from '../store/useTreeStore'
@@ -84,6 +84,23 @@ describe('HeaderBar Settings modal', () => {
     expect(screen.queryByRole('heading', { name: 'Settings' })).not.toBeInTheDocument()
     act(() => useSettingsModalStore.getState().openSettings())
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+  })
+
+  it('exposes aria-label on the Settings button and dismisses CostReceipt on outside click or Escape', () => {
+    render(<HeaderBar />)
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument()
+
+    const receiptBtn = screen.getByRole('button', { name: 'Cost receipt for this tree' })
+    fireEvent.click(receiptBtn)
+    expect(screen.getByText(/No priced turns yet/i)).toBeInTheDocument()
+
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByText(/No priced turns yet/i)).not.toBeInTheDocument()
+
+    fireEvent.click(receiptBtn)
+    expect(screen.getByText(/No priced turns yet/i)).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByText(/No priced turns yet/i)).not.toBeInTheDocument()
   })
 })
 

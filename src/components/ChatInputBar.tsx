@@ -6,6 +6,8 @@ import { useComposerStore } from '../store/useComposerStore'
 import { useActiveNodeId } from './useActiveNodeId'
 import { FanOutModal } from './FanOutModal'
 
+const MAX_INPUT_HEIGHT = 200
+
 /**
  * Fixed bottom input for the chat pane. Submitting forks a fresh child off the
  * active node, dispatches the prompt into it, and moves the active selection to
@@ -23,6 +25,18 @@ export function ChatInputBar() {
   const [busy, setBusy] = useState(false)
   const [fanOpen, setFanOpen] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+
+  // Auto-grow the textarea as draft changes (e.g. seeded quotes) up to MAX_INPUT_HEIGHT.
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    if (draft && el.scrollHeight > 0) {
+      el.style.height = `${Math.min(el.scrollHeight, MAX_INPUT_HEIGHT)}px`
+    } else {
+      el.style.height = ''
+    }
+  }, [draft])
 
   // A seeded quote should leave the caret below it, ready to type the question.
   useEffect(() => {
@@ -62,7 +76,7 @@ export function ChatInputBar() {
         disabled={!activeId || busy}
         rows={2}
         data-testid="chat-input"
-        className="w-full resize-none bg-transparent text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50"
+        className="max-h-[200px] w-full resize-none overflow-y-auto bg-transparent text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50"
       />
       <div className="mt-2 flex items-center justify-between gap-2">
         <button

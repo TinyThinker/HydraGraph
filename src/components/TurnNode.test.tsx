@@ -5,6 +5,7 @@ import { TurnNodeComponent } from './TurnNode'
 import { useTreeStore } from '../store/useTreeStore'
 import { useSettingsStore, DEFAULT_SETTINGS } from '../store/settingsStore'
 import { stationQuote } from '../lib/stationSummary'
+import { NODE_HEIGHT } from '../lib/nodeDimensions'
 import type { TurnNodeData } from '../types'
 
 function makeProps(overrides: Partial<TurnNodeData>): NodeProps<Node<TurnNodeData>> {
@@ -81,5 +82,10 @@ describe('TurnNodeComponent', () => {
 
     expect(screen.getByText(/Quoted paragraph/)).toBeInTheDocument()
     expect(screen.getByText(/Skeptical security auditor/)).toBeInTheDocument()
+  })
+
+  it('allocates enough NODE_HEIGHT for a 2-line prompt plus quote and persona subtitles', () => {
+    // 18px vertical padding+border + 16px header + 34px 2-line summary + 2*13px subtitles + 3*4px gaps = 106px
+    expect(NODE_HEIGHT).toBeGreaterThanOrEqual(108)
   })
 })

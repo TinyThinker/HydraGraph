@@ -72,7 +72,7 @@ export function FanOutModal({ open, onClose }: FanOutModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
-      <div className="bg-slate-900 border border-slate-700 rounded-xl w-[32rem] shadow-2xl">
+      <div className="bg-slate-900 border border-slate-700 rounded-xl w-[38rem] max-w-[95vw] shadow-2xl">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
           <h2 className="text-lg font-semibold text-slate-200">Fan-out — one prompt, several models</h2>
           <button

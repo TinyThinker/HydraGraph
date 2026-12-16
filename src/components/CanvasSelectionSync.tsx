@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useOnSelectionChange, useReactFlow } from '@xyflow/react'
 import { useSelectionStore } from '../store/useSelectionStore'
 import { useTreeStore } from '../store/useTreeStore'
@@ -31,6 +31,7 @@ export function CanvasSelectionSync() {
   const focusNonce = useSelectionStore((s) => s.focusNonce)
   const lastSpawnedNodeId = useTreeStore((s) => s.lastSpawnedNodeId)
   const { setCenter, getZoom } = useReactFlow()
+  const isInitialMountRef = useRef(true)
 
   useOnSelectionChange({
     onChange: ({ nodes }) =>
@@ -38,7 +39,13 @@ export function CanvasSelectionSync() {
   })
 
   // Effect A: the single auto-center path.
+  // Skip the initial mount so CanvasViewport's fitView frames the whole tree
+  // when opening the map with a pre-selected root node.
   useEffect(() => {
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false
+      return
+    }
     if (!selectedNodeId) return
     const node = useTreeStore.getState().nodes.get(selectedNodeId)
     if (!node) return

@@ -118,4 +118,75 @@ describe('ReportStage', () => {
     expect(state.composing).toBe(false)
     expect(state.error).toBeNull()
   })
+
+  it('auto-displays the first existing report when activeReportId is null and not composing', () => {
+    const existingTree = useTreeStore.getState().trees[0]
+    useTreeStore.setState({
+      trees: [
+        {
+          ...existingTree,
+          reports: [
+            {
+              id: 'rep-seeded',
+              createdAt: 1,
+              updatedAt: 1,
+              title: 'Seeded Synthesis',
+              leafIds: ['r1'],
+              brief: 'Brief',
+              provider: 'openrouter',
+              model: 'openai/gpt-4o-mini',
+              text: '# Seeded Synthesis\n\nBody with [t1].',
+              status: 'idle',
+              sourceDigest: 'deadbeef',
+            },
+          ],
+        },
+      ],
+    })
+    useReportStore.setState({ composing: false, activeReportId: null, generating: false })
+
+    render(<ReportStage />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Seeded Synthesis' })).toBeInTheDocument()
+    expect(screen.getByText(/Body with \[t1\]/)).toBeInTheDocument()
+  })
+
+  it('surfaces persona and model badges with styled dark checkboxes on sibling branches', () => {
+    useTreeStore.setState({
+      nodes: new Map([
+        ['r1', makeNode({ id: 'r1', treeId: 't1', childrenIds: ['b1', 'b2'] })],
+        [
+          'b1',
+          makeNode({
+            id: 'b1',
+            treeId: 't1',
+            parentId: 'r1',
+            userPrompt: 'Same prompt',
+            modelUsed: 'anthropic/claude-3.5-sonnet',
+            systemPromptOverride: 'Skeptical reviewer',
+          }),
+        ],
+        [
+          'b2',
+          makeNode({
+            id: 'b2',
+            treeId: 't1',
+            parentId: 'r1',
+            userPrompt: 'Same prompt',
+            modelUsed: 'openai/gpt-4o-mini',
+            systemPromptOverride: 'Optimist builder',
+          }),
+        ],
+      ]),
+    })
+
+    render(<ReportStage />)
+    expect(screen.getByText('Skeptical reviewer')).toBeInTheDocument()
+    expect(screen.getByText('Optimist builder')).toBeInTheDocument()
+    expect(screen.getByText('claude-3.5-sonnet')).toBeInTheDocument()
+    expect(screen.getByText('gpt-4o-mini')).toBeInTheDocument()
+
+    const checkboxes = screen.getAllByRole('checkbox')
+    expect(checkboxes).toHaveLength(2)
+    expect(checkboxes[0].className).toContain('sr-only')
+  })
 })

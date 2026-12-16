@@ -70,7 +70,7 @@ export const TurnNodeComponent = memo(function TurnNodeComponent({
       }}
       data-has-token={liveText ? 'true' : undefined}
       data-report-ticked={ticked ? 'true' : undefined}
-      className={`relative flex h-full w-full flex-col justify-center gap-1 rounded-xl border border-[#22252e] bg-[#16181d] px-3.5 py-2.5 shadow-lg ${
+      className={`relative flex h-full w-full flex-col justify-center gap-1 rounded-xl border border-[#22252e] bg-[#16181d] px-3.5 py-2 shadow-lg ${
         statusRing[data.status] ?? statusRing.idle
       } ${selected ? 'ring-2 ring-[#6e7bf2] border-[#6e7bf2]' : ''} ${data.stale ? 'opacity-70' : ''} ${
         ticked ? 'outline outline-2 outline-offset-2 outline-[#6e7bf2]' : onTickedPath ? 'outline outline-1 outline-offset-2 outline-[#6e7bf2]/50' : ''
@@ -93,19 +93,19 @@ export const TurnNodeComponent = memo(function TurnNodeComponent({
         )}
       </div>
 
-      <div className="line-clamp-2 text-[13px] font-medium leading-snug text-slate-100">
+      <div className="line-clamp-2 text-[13px] font-medium leading-[1.3] text-slate-100">
         {stationSummary(data)}
       </div>
 
       {quote && (
-        <div className="truncate text-[10px] italic text-slate-400" title={quote}>
+        <div className="truncate text-[10px] leading-tight italic text-slate-400" title={quote}>
           “{quote}”
         </div>
       )}
 
       {data.systemPromptOverride && (
         <div
-          className="truncate text-[10px] text-amber-300/90"
+          className="truncate text-[10px] leading-tight text-amber-300/90"
           title={data.systemPromptOverride}
         >
           {data.systemPromptOverride.slice(0, 48)}

@@ -4,6 +4,7 @@ import { MapStage } from './MapStage'
 import { useStageStore } from '../store/useStageStore'
 import { useTreeStore } from '../store/useTreeStore'
 import { useSelectionStore } from '../store/useSelectionStore'
+import { useReportStore } from '../store/useReportStore'
 import type { TurnNode } from '../types'
 
 vi.mock('./Canvas', () => ({
@@ -32,6 +33,7 @@ describe('MapStage', () => {
   beforeEach(() => {
     useStageStore.setState({ stage: 'map', sidebarOpen: true, sidebarTab: 'outline' })
     useSelectionStore.setState({ selectedNodeId: null })
+    useReportStore.setState({ selecting: false })
     useTreeStore.setState({
       activeTreeId: 't1',
       nodes: new Map([
@@ -78,5 +80,14 @@ describe('MapStage', () => {
 
     fireEvent.keyDown(window, { key: 'Enter' })
     expect(useStageStore.getState().stage).toBe('thread')
+  })
+
+  it('hides bottom action dock while picking branches for a report', () => {
+    useSelectionStore.setState({ selectedNodeId: 'a' })
+    useReportStore.setState({ selecting: true })
+    render(<MapStage />)
+
+    expect(screen.getByText(/Click branches on the map/i)).toBeInTheDocument()
+    expect(screen.queryByTestId('map-action-dock')).not.toBeInTheDocument()
   })
 })

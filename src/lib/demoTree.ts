@@ -1,7 +1,15 @@
-import type { ConversationTree, TurnNode } from '../types'
-import { DEMO_SYSTEM_PROMPT, DEMO_TREE_TITLE, DEMO_TURNS } from './demoContent'
+import type { ConversationTree, TreeReport, TurnNode } from '../types'
+import {
+  DEMO_REPORT_LEAF_IDS,
+  DEMO_REPORT_TEXT,
+  DEMO_SYSTEM_PROMPT,
+  DEMO_TREE_TITLE,
+  DEMO_TURNS,
+} from './demoContent'
 import { resolveContextPayload } from './contextEngine'
 import { layoutTree } from './autoLayout'
+import { DEFAULT_BRIEF, reportTitle } from './reportBrief'
+import { buildReportPayload, collectReportTurns, reportSourceDigest } from './reportContext'
 
 /**
  * Builds the shipped no-key demo tree from the canned transcript in
@@ -94,6 +102,28 @@ export function buildDemoTree(now: number = Date.now()): {
   const root = nodes.find((n) => n.parentId === null)
   if (!root) throw new Error('Demo transcript has no root turn (none with parentId null).')
 
+  const reportTurns = collectReportTurns(DEMO_REPORT_LEAF_IDS, map)
+  const reportPayload = buildReportPayload(reportTurns, DEFAULT_BRIEF)
+  const reportInputChars =
+    reportPayload.systemPrompt.length +
+    reportPayload.messages.reduce((sum, m) => sum + m.content.length, 0)
+
+  const demoReport: TreeReport = {
+    id: 'demo-report-v1',
+    createdAt: now,
+    updatedAt: now,
+    title: reportTitle(DEMO_REPORT_TEXT),
+    leafIds: [...DEMO_REPORT_LEAF_IDS],
+    brief: DEFAULT_BRIEF,
+    provider: 'openrouter',
+    model: DEMO_DEFAULT_MODEL,
+    text: DEMO_REPORT_TEXT,
+    status: 'idle',
+    inputTokens: Math.round(reportInputChars / 4),
+    outputTokens: approxTokens(DEMO_REPORT_TEXT),
+    sourceDigest: reportSourceDigest(reportTurns),
+  }
+
   const tree: ConversationTree = {
     id: DEMO_TREE_ID,
     title: DEMO_TREE_TITLE,
@@ -104,6 +134,7 @@ export function buildDemoTree(now: number = Date.now()): {
     updatedAt: now,
     defaultProvider: 'openrouter',
     defaultModel: DEMO_DEFAULT_MODEL,
+    reports: [demoReport],
     // Viewport deliberately unset: CanvasViewport falls back to fitView(), so a
     // first-time visitor sees the whole tree rather than a restored corner.
   }

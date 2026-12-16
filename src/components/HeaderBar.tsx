@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { useCallback, useRef, useState, type ComponentType } from 'react'
 import { Columns3, DollarSign, FileText, Map as MapIcon, MessageSquareText, Settings } from 'lucide-react'
 import { useTreeStore } from '../store/useTreeStore'
 import { useCompareStore } from '../store/useCompareStore'
@@ -9,7 +9,9 @@ import { SettingsModal } from './SettingsModal'
 import { TreeSwitcher } from './TreeSwitcher'
 import { SearchBar } from './SearchBar'
 import { HeaderMoreMenu } from './HeaderMoreMenu'
+import { BuildStamp } from './BuildStamp'
 import { CostReceipt } from './CostReceipt'
+import { useOutsideDismiss } from './useOutsideDismiss'
 import { ProviderBanner } from './ProviderBanner'
 import { StorageBanner } from './StorageBanner'
 import { ExportNudge } from './ExportNudge'
@@ -27,6 +29,9 @@ export function HeaderBar() {
   const closeSettings = useSettingsModalStore((s) => s.closeSettings)
   const [confirmRelayout, setConfirmRelayout] = useState(false)
   const [showReceipt, setShowReceipt] = useState(false)
+  const receiptRef = useRef<HTMLDivElement>(null)
+  const closeReceipt = useCallback(() => setShowReceipt(false), [])
+  useOutsideDismiss(showReceipt, receiptRef, closeReceipt)
   const relayoutActiveTree = useTreeStore((s) => s.relayoutActiveTree)
 
   const activeId = useActiveNodeId()
@@ -53,8 +58,9 @@ export function HeaderBar() {
   return (
     <>
       <div className="h-12 flex items-center justify-between gap-3 px-4 border-b border-[#22252e] bg-[#101114]">
-        <div className="flex-1 min-w-0 flex items-center">
+        <div className="flex-1 min-w-0 flex items-center gap-2">
           <TreeSwitcher />
+          <BuildStamp />
         </div>
         <div className="shrink-0 flex items-center gap-0.5 rounded-full border border-[#22252e] bg-[#090a0c] p-0.5">
           {STAGES.map(({ id, label, keyHint, Icon }) => {
@@ -86,27 +92,34 @@ export function HeaderBar() {
         </div>
         <div className="relative flex-1 min-w-0 flex items-center justify-end gap-1">
           <SearchBar />
-          <button
-            onClick={() => setShowReceipt((v) => !v)}
-            title="Cost receipt for this tree"
-            className={`transition-colors p-2 ${
-              showReceipt ? 'text-slate-200' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <DollarSign size={20} />
-          </button>
+          <div ref={receiptRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setShowReceipt((v) => !v)}
+              title="Cost receipt for this tree"
+              aria-label="Cost receipt for this tree"
+              className={`transition-colors p-2 ${
+                showReceipt ? 'text-slate-200' : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <DollarSign size={20} />
+            </button>
+            {showReceipt && (
+              <div className="absolute right-0 top-full mt-1 z-20">
+                <CostReceipt />
+              </div>
+            )}
+          </div>
           <HeaderMoreMenu onRelayout={() => setConfirmRelayout(true)} />
           <button
+            type="button"
             onClick={openSettings}
+            aria-label="Settings"
+            title="Settings"
             className="text-slate-400 hover:text-slate-200 transition-colors p-2"
           >
             <Settings size={20} />
           </button>
-          {showReceipt && (
-            <div className="absolute right-0 top-full mt-1 z-20">
-              <CostReceipt />
-            </div>
-          )}
         </div>
       </div>
       {confirmRelayout && (
