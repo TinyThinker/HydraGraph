@@ -5,6 +5,7 @@ import { db } from './db/ChatDatabase'
 import { useTreeStore } from './store/useTreeStore'
 import { useSettingsStore, DEFAULT_SETTINGS } from './store/settingsStore'
 import { useCatalogStore } from './store/catalogStore'
+import { useStageStore } from './store/useStageStore'
 import { DEMO_TREE_ID } from './lib/demoTree'
 import { DEMO_TURNS } from './lib/demoContent'
 
@@ -19,6 +20,7 @@ beforeEach(async () => {
   await db.open()
   // No key, Ollama at its default URL — i.e. nothing configured.
   useSettingsStore.setState({ settings: { ...DEFAULT_SETTINGS }, hydrated: false })
+  useStageStore.setState({ stage: 'map', sidebarOpen: true, sidebarTab: 'outline' })
   useTreeStore.setState({
     nodes: new Map(),
     trees: [],
@@ -45,9 +47,15 @@ describe('first run with an empty database and no API key', () => {
     await waitFor(() => expect(useTreeStore.getState().activeTreeId).toBe(DEMO_TREE_ID))
     expect(useTreeStore.getState().nodes.size).toBe(DEMO_TURNS.length)
 
-    // The demo title is in the header, and the first turn's answer is readable
-    // in the chat pane without a single click.
+    // Lands on Map first showing the demo tree; Open Thread reveals the first turn's answer.
+    expect(useStageStore.getState().stage).toBe('map')
     expect(await screen.findByText(/Metrics pipeline at 40k events\/sec/)).toBeInTheDocument()
+    expect(screen.queryByText(/load-bearing/)).not.toBeInTheDocument()
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Open Thread/i }))
+    })
+    expect(useStageStore.getState().stage).toBe('thread')
     expect(await screen.findByText(/load-bearing/)).toBeInTheDocument()
 
     // No scary warning — the calm demo explainer instead.

@@ -8,6 +8,6 @@
   }
 
   body {
-    @apply bg-slate-950 text-slate-100;
+    @apply bg-[#090a0c] text-slate-100;
   }
 }

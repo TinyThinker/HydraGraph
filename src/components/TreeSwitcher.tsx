@@ -16,7 +16,7 @@ export function TreeSwitcher() {
   const activeTree = activeTreeId ? trees.find((t) => t.id === activeTreeId) : null
   const sorted = [...trees].sort((a, b) => b.updatedAt - a.updatedAt)
 
-  // Close on outside click
+  // Close on outside click or Escape
   useEffect(() => {
     if (!open) return
 
@@ -25,9 +25,16 @@ export function TreeSwitcher() {
         setOpen(false)
       }
     }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
 
     document.addEventListener('mousedown', handleMouseDown)
-    return () => document.removeEventListener('mousedown', handleMouseDown)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [open])
 
   const handleNewTree = async () => {

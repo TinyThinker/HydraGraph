@@ -3,11 +3,9 @@ import './index.css'
 import { useTreeStore } from './store/useTreeStore'
 import { useSettingsStore } from './store/settingsStore'
 import { useCatalogStore } from './store/catalogStore'
-import { SplitLayout } from './components/SplitLayout'
+import { useSelectionStore } from './store/useSelectionStore'
+import { StageView } from './components/StageView'
 import { HeaderBar } from './components/HeaderBar'
-import { ReaderPanel } from './components/ReaderPanel'
-import { ReportPanel } from './components/ReportPanel'
-import { CompareView } from './components/CompareView'
 import { SelectionBranchButton } from './components/SelectionBranchButton'
 import { BuildStamp } from './components/BuildStamp'
 import { useDurabilityWatcher } from './components/useDurabilityWatcher'
@@ -49,6 +47,13 @@ export default function App() {
         // Canned responses, no key required — see `lib/demoTree.ts`.
         await seedDemoTree()
       }
+
+      if (useSelectionStore.getState().selectedNodeId == null) {
+        const root = Array.from(useTreeStore.getState().nodes.values()).find(
+          (n) => n.parentId === null,
+        )
+        if (root) useSelectionStore.getState().setSelectedNodeId(root.id)
+      }
       setReady(true)
     }
     boot()
@@ -62,12 +67,7 @@ export default function App() {
   return (
     <div className="h-full flex flex-col">
       <HeaderBar />
-      <div className="flex-1 min-h-0 flex">
-        <SplitLayout />
-        <ReaderPanel />
-        <ReportPanel />
-      </div>
-      <CompareView />
+      <StageView />
       <SelectionBranchButton />
       <BuildStamp />
     </div>

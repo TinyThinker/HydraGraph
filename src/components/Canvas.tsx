@@ -1,4 +1,4 @@
-import { ReactFlow, Background, BackgroundVariant, Controls } from '@xyflow/react'
+import { ReactFlow, Background, BackgroundVariant, Controls, MiniMap } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { TurnNodeComponent } from './TurnNode'
 import { useCanvasGraph } from './useCanvasGraph'
@@ -30,10 +30,15 @@ export function Canvas() {
         maxZoom={2}
         deleteKeyCode={null}
         disableKeyboardA11y
-        className="bg-slate-950"
+        className="bg-[#090a0c]"
       >
-        <Background variant={BackgroundVariant.Dots} color="#1e293b" gap={24} size={1.5} />
-        <Controls className="[&>button]:bg-slate-800 [&>button]:border-slate-700 [&>button]:text-slate-300" />
+        <Background variant={BackgroundVariant.Dots} color="#22252e" gap={24} size={1.5} />
+        <Controls className="[&>button]:bg-[#16181d] [&>button]:border-[#22252e] [&>button]:text-slate-300 [&>button:hover]:bg-[#22252e]" />
+        <MiniMap
+          nodeColor="#22252e"
+          maskColor="rgba(9, 10, 12, 0.7)"
+          className="!bg-[#101114] !border !border-[#22252e] !rounded-lg"
+        />
         <CanvasFitter />
         <CanvasSearchFocus />
         <CanvasSelectionSync />

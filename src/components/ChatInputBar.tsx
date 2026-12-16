@@ -47,40 +47,40 @@ export function ChatInputBar() {
   }
 
   return (
-    <div className="shrink-0 border-t border-slate-800 bg-slate-900 p-3">
-      <div className="flex items-end gap-2">
-        <textarea
-          ref={inputRef}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault()
-              send()
-            }
-          }}
-          placeholder={activeId ? 'Reply on this branch…' : 'Select a node to start…'}
-          disabled={!activeId || busy}
-          rows={2}
-          data-testid="chat-input"
-          className="flex-1 resize-none rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:opacity-50"
-        />
-        <button
-          onClick={send}
-          disabled={!draft.trim() || !activeId || busy}
-          data-testid="chat-send"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white transition-colors hover:bg-indigo-500 disabled:opacity-40"
-        >
-          <SendHorizontal size={16} />
-        </button>
+    <div className="shrink-0 rounded-xl border border-[#22252e] bg-[#101114] p-3">
+      <textarea
+        ref={inputRef}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            send()
+          }
+        }}
+        placeholder={activeId ? 'Write a follow-up…' : 'Select a node to start…'}
+        disabled={!activeId || busy}
+        rows={2}
+        data-testid="chat-input"
+        className="w-full resize-none bg-transparent text-sm text-slate-200 placeholder-slate-500 focus:outline-none disabled:opacity-50"
+      />
+      <div className="mt-2 flex items-center justify-between gap-2">
         <button
           onClick={() => setFanOpen(true)}
           disabled={!activeId}
           title="Fan-out to several models"
           data-testid="chat-fanout"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-700 text-slate-200 transition-colors hover:bg-slate-600 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-400 transition-colors hover:bg-[#16181d] hover:text-slate-200 disabled:opacity-40"
         >
-          <Split size={16} />
+          <Split size={13} /> Fan-out
+        </button>
+        <button
+          onClick={send}
+          disabled={!draft.trim() || !activeId || busy}
+          data-testid="chat-send"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#6e7bf2] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#5c6ae8] disabled:opacity-40"
+        >
+          Send <SendHorizontal size={13} />
         </button>
       </div>
       <FanOutModal open={fanOpen} onClose={() => setFanOpen(false)} />

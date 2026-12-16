@@ -85,10 +85,10 @@ export function SearchBar() {
   }
 
   return (
-    <div ref={containerRef} className="w-full max-w-md">
+    <div ref={containerRef} className="w-48 sm:w-56">
       <div className="relative w-full">
         <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500">
-          <Search size={16} />
+          <Search size={14} />
         </div>
         <input
           type="text"
@@ -99,11 +99,11 @@ export function SearchBar() {
           }}
           onFocus={() => setOpen(true)}
           placeholder="Search this tree…"
-          className="w-full bg-slate-800 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          className="w-full bg-[#16181d] border border-[#22252e] rounded-lg pl-8 pr-3 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-[#6e7bf2]"
         />
 
         {open && query.trim().length >= 2 && (
-          <div className="absolute left-0 right-0 top-full mt-1 z-40 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl py-1 max-h-80 overflow-y-auto">
+          <div className="absolute right-0 top-full mt-1 z-40 w-80 bg-[#101114] border border-[#22252e] rounded-lg shadow-2xl py-1 max-h-80 overflow-y-auto">
             {results.length === 0 ? (
               <div className="px-3 py-2 text-xs text-slate-500">No matches in this tree.</div>
             ) : (

@@ -5,6 +5,7 @@ import { streamLLMResponse } from '../lib/streamingClient'
 import { createTokenCoalescer } from '../lib/tokenCoalescer'
 import { resolveDispatchForNode, type FanOutVariant } from '../services/llm'
 import { useSettingsStore } from './settingsStore'
+import { useReportStore } from './useReportStore'
 import { computeChildPosition, layoutTree } from '../lib/autoLayout'
 import { parseImportDoc, remapImportedTree } from '../lib/treeExport'
 import { buildDemoTree } from '../lib/demoTree'
@@ -223,6 +224,7 @@ export const useTreeStore = create<TreeStoreState & TreeStoreActions>((set, get)
       })
 
       const nodes = new Map(correctedArray.map((n) => [n.id, n]))
+      useReportStore.getState().reset()
       set({ nodes, activeTreeId: treeId })
       await useSettingsStore.getState().setActiveTreeId(treeId)
     },

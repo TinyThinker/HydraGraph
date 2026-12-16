@@ -79,3 +79,25 @@ export function stationSummary(
 
   return truncated ? `${result}…` : result
 }
+
+export function stationQuote(node: Pick<TurnNode, 'userPrompt'>): string | null {
+  const lines = node.userPrompt.split('\n')
+  const quoted: string[] = []
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+    if (line === '') {
+      if (quoted.length > 0) break
+      continue
+    }
+    if (line.startsWith('>')) {
+      const stripped = line.replace(/^>+\s*/, '').trim()
+      if (stripped) quoted.push(stripped)
+      continue
+    }
+    break
+  }
+  if (quoted.length === 0) return null
+  const text = quoted.join(' ').replace(/\s+/g, ' ').trim()
+  if (!text) return null
+  return text.length > MAX_CHARS ? `${text.slice(0, MAX_CHARS).trimEnd()}…` : text
+}

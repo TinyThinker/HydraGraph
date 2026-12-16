@@ -3,6 +3,7 @@ import { useReportStore } from '../store/useReportStore'
 import { useTreeStore } from '../store/useTreeStore'
 import { useSettingsStore } from '../store/settingsStore'
 import { useCatalogStore } from '../store/catalogStore'
+import { useStageStore } from '../store/useStageStore'
 import { ModelSelect } from './ModelSelect'
 import { DEFAULT_BRIEF } from '../lib/reportBrief'
 import { fitLine, planReport } from '../lib/reportFit'
@@ -37,8 +38,15 @@ export function ReportComposer() {
           {leafIds.length} {leafIds.length === 1 ? 'branch' : 'branches'} · {plan.turns.length} turns selected
         </span>
         {!selecting && (
-          <button onClick={() => useReportStore.getState().startSelecting(leafIds)} className="text-indigo-300 hover:text-indigo-200">
-            Pick on canvas
+          <button
+            type="button"
+            onClick={() => {
+              useReportStore.getState().startSelecting(leafIds)
+              useStageStore.getState().setStage('map')
+            }}
+            className="text-indigo-300 hover:text-indigo-200"
+          >
+            Pick on map
           </button>
         )}
       </div>
@@ -62,7 +70,7 @@ export function ReportComposer() {
           value={brief}
           onChange={(e) => setBrief(e.target.value)}
           rows={9}
-          className="w-full resize-y rounded border border-slate-600 bg-slate-800 px-2 py-1 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          className="w-full resize-y rounded-lg border border-[#22252e] bg-[#101114] px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-[#6e7bf2]"
         />
       </div>
 
@@ -80,7 +88,7 @@ export function ReportComposer() {
       <button
         onClick={() => void useReportStore.getState().generate({ brief, provider: 'openrouter', model })}
         disabled={!canGenerate}
-        className="w-full rounded bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-40"
+        className="w-full rounded-lg bg-[#6e7bf2] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#5c6ae8] disabled:opacity-40"
       >
         Generate report
       </button>
