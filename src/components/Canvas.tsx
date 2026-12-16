@@ -33,7 +33,7 @@ export function Canvas() {
         className="bg-[#090a0c]"
       >
         <Background variant={BackgroundVariant.Dots} color="#22252e" gap={24} size={1.5} />
-        <Controls className="[&>button]:bg-[#16181d] [&>button]:border-[#22252e] [&>button]:text-slate-300 [&>button:hover]:bg-[#22252e]" />
+        <Controls className="!rounded-lg overflow-hidden !border !border-[#22252e] [&>button]:!bg-[#16181d] [&>button]:!border-[#22252e] [&>button]:!text-slate-300 [&>button:hover]:!bg-[#22252e]" />
         <MiniMap
           nodeColor="#22252e"
           maskColor="rgba(9, 10, 12, 0.7)"
